@@ -57,6 +57,13 @@ def load(q):
         target = "HETERO:NPU,CPU" if device == "HYBRID" else device
         if task == "detect" and graph.input().partial_shape.is_dynamic:
             graph.reshape([1, 3, 640, 640])
+        if task == "tensor" and device == "NPU" and len(graph.inputs) == 1:
+            shape = graph.input().partial_shape
+            if shape.rank.is_static and len(shape) and shape[0].is_dynamic and all(
+                dimension.is_static for dimension in list(shape)[1:]
+            ):
+                shape[0] = 1
+                graph.reshape(shape)
         pipe = core.compile_model(graph, target)
         devices = pipe.get_property("EXECUTION_DEVICES")
         if device == "NPU" and not all(d.startswith("NPU") for d in devices):
@@ -81,7 +88,8 @@ def load(q):
             pipe.compile(*devices)
         else:
             raise ValueError("Unsupported task")
-    result = {"task": task, "devices": devices, "allocated": memory()}
+    result = {"task": task, "devices": devices, "allocated": memory(),
+              "device_source": "execution_devices" if task in ("tensor", "detect") else "pipeline_target"}
     if task in ("tensor", "detect"):
         result["inputs"] = [{"name": t.any_name, "shape": str(t.partial_shape), "type": str(t.element_type)} for t in pipe.inputs]
     return result
@@ -142,10 +150,11 @@ def infer(q):
         options = {"max_new_tokens": max(1,min(2048,int(q.get("max_tokens") or 128))), "do_sample":False, "streamer":stream}
         if task == "vlm":
             options["images"] = [ov.Tensor(np.array(photo(q["image"]))[None])]
-        if q.get("messages") and task == "chat":
+        if task == "chat":
+            # GenAI expects the same input representation throughout the session.
             import openvino_genai as gen
             history = gen.ChatHistory()
-            for m in q["messages"]:
+            for m in q.get("messages") or [{"role": "user", "content": text}]:
                 history.append({"role":m["role"],"content":m["content"]})
             text = history
         answer = pipe.generate(text, **options)

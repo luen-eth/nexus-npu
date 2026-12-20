@@ -35,6 +35,7 @@ fn main() -> Result<()> {
         llm.infer(json!({"messages":[{"role":"user","content":"What is 2+2?"}],"max_tokens":48}))?;
     println!("{r}");
     ensure!(r["text"].as_str().unwrap().contains('4'));
+    ensure!(llm.generate("What is 2+2?", 48)?.contains('4'));
     llm.unload();
     println!("All fixture checks passed");
     Ok(())

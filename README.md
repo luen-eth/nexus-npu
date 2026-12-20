@@ -14,7 +14,7 @@ $env:NEXUS_PYTHON = (Resolve-Path .venv/Scripts/python.exe).Path
 
 ```toml
 [dependencies]
-nexus-npu = { git = "https://github.com/luen-eth/nexus-npu", tag = "v0.1.0", features = ["embedding"] }
+nexus-npu = { git = "https://github.com/luen-eth/nexus-npu", tag = "v0.1.1", features = ["embedding"] }
 ```
 
 ```rust
@@ -46,7 +46,7 @@ Each session owns a subprocess running the bundled bridge source against OpenVIN
 | vision | Image | prompt | base64 PNG, 512 square |
 | vision + llm | Vlm | prompt and image | text |
 
-Use CPU, NPU or GPU explicitly. HYBRID uses HETERO:NPU,CPU for runtime graphs and separate stages for image generation. GPU here means the OpenVINO GPU plugin. Device names for compiled graphs come from EXECUTION_DEVICES. GenAI reports explicit pipeline targets and the NPU memory counter is diagnostic, not a per-layer trace. No implicit fallback is requested. A first compile can take several minutes. NPU chat defaults to 512 prompt tokens and at least 128 response slots, embeddings to 128 input tokens. Model support varies by hardware, shape, precision and driver.
+Use CPU, NPU or GPU explicitly. HYBRID uses HETERO:NPU,CPU for runtime graphs and separate stages for image generation. GPU here means the OpenVINO GPU plugin. Device names for compiled graphs come from EXECUTION_DEVICES. GenAI reports explicit pipeline targets and the NPU memory counter is diagnostic, not a per-layer trace. No implicit fallback is requested. The device_source field distinguishes these cases. For a single-input Tensor graph with only a dynamic batch axis, explicit NPU mode fixes the batch size to one. A first compile can take several minutes. NPU chat defaults to 512 prompt tokens and at least 128 response slots, embeddings to 128 input tokens. Model support varies by hardware, shape, precision and driver.
 
 ## Hardware verification
 
