@@ -82,7 +82,7 @@ def load(q):
             pipe = gen.Text2SpeechPipeline(p, device)
         elif task == "image":
             pipe = gen.Text2ImagePipeline(p)
-            devices = ["CPU", "NPU", "GPU" if "GPU" in core.available_devices else "CPU"] if device == "HYBRID" else [device]
+            devices = ["CPU", "NPU", "CPU"] if device == "HYBRID" else [device]
             if "NPU" in devices:
                 pipe.reshape(1, 512, 512, 7.5)
             pipe.compile(*devices)

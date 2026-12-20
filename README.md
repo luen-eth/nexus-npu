@@ -14,7 +14,7 @@ $env:NEXUS_PYTHON = (Resolve-Path .venv/Scripts/python.exe).Path
 
 ```toml
 [dependencies]
-nexus-npu = { git = "https://github.com/luen-eth/nexus-npu", tag = "v0.1.1", features = ["embedding"] }
+nexus-npu = { git = "https://github.com/luen-eth/nexus-npu", tag = "v0.1.2", features = ["embedding"] }
 ```
 
 ```rust
@@ -46,7 +46,7 @@ Each session owns a subprocess running the bundled bridge source against OpenVIN
 | vision | Image | prompt | base64 PNG, 512 square |
 | vision + llm | Vlm | prompt and image | text |
 
-Use CPU, NPU or GPU explicitly. HYBRID uses HETERO:NPU,CPU for runtime graphs and separate stages for image generation. GPU here means the OpenVINO GPU plugin. Device names for compiled graphs come from EXECUTION_DEVICES. GenAI reports explicit pipeline targets and the NPU memory counter is diagnostic, not a per-layer trace. No implicit fallback is requested. The device_source field distinguishes these cases. For a single-input Tensor graph with only a dynamic batch axis, explicit NPU mode fixes the batch size to one. A first compile can take several minutes. NPU chat defaults to 512 prompt tokens and at least 128 response slots, embeddings to 128 input tokens. Model support varies by hardware, shape, precision and driver.
+Use CPU, NPU or GPU explicitly. HYBRID uses HETERO:NPU,CPU for runtime graphs and CPU text encoding, NPU denoising and CPU decoding for image generation. GPU here means the OpenVINO GPU plugin. Device names for compiled graphs come from EXECUTION_DEVICES. GenAI reports explicit pipeline targets and the NPU memory counter is diagnostic, not a per-layer trace. No implicit fallback is requested. The device_source field distinguishes these cases. For a single-input Tensor graph with only a dynamic batch axis, explicit NPU mode fixes the batch size to one. A first compile can take several minutes. NPU chat defaults to 512 prompt tokens and at least 128 response slots, embeddings to 128 input tokens. Model support varies by hardware, shape, precision and driver.
 
 ## Hardware verification
 
@@ -61,6 +61,6 @@ Run `cargo test --all-features` for offline tests. Run `cargo run --release --fe
 | bus.jpg | [Ultralytics sample](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/assets/bus.jpg) |
 | jfk.wav | [whisper.cpp sample](https://github.com/ggml-org/whisper.cpp/blob/master/samples/jfk.wav) |
 
-Windows 11 with Core Ultra 5 245KF, Intel AI Boost driver 32.0.100.5600 and OpenVINO 2026.5.1 passed the four example tasks, including retaining an embedding session while unloading a detector. Speech synthesis, visual chat and image generation are experimental. Weights are not distributed here.
+Windows 11 with Core Ultra 5 245KF, Intel AI Boost driver 32.0.100.5600 and OpenVINO 2026.5.1 passed the four example tasks, including retaining an embedding session while unloading a detector. Experimental tests also produced a WAV with SpeechT5 on CPU, a correct bus description with Qwen3-VL on CPU and a 512 x 512 PNG with Stable Diffusion 1.5 INT8 on both CPU and HYBRID. The image pipeline uses CPU decoding because the tested non-Intel GPU failed to build that stage. Weights are not distributed here.
 
 Apache-2.0. Third-party models and runtimes retain their own licenses.
